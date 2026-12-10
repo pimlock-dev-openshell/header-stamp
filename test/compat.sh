@@ -52,5 +52,23 @@ SANDBOX_CREATED=1
 out="$("${CLI[@]}" sandbox exec --name "$SANDBOX" --no-tty -- \
   curl -sS --max-time 20 "http://host.openshell.internal:$UPSTREAM_PORT/headers" 2>>"$LOG_DIR/checks.log")" ||
   fail "request reaches the upstream"
-grep -Fqx 'x-extension-template: hello' <<<"$out" || fail "the extension adds its header: $out"
-pass "the extension adds its header"
+grep -Fqx 'x-team: research' <<<"$out" || fail "configured headers are added: $out"
+pass "configured headers are added"
+grep -Fqx "x-openshell-sandbox: $SANDBOX" <<<"$out" || fail "the sandbox name is added: $out"
+pass "the sandbox name is added"
+
+"${CLI[@]}" sandbox delete "$SANDBOX" >>"$LOG_DIR/checks.log" 2>&1
+SANDBOX_CREATED=0
+
+# ValidateConfig rejects a policy with an invalid header name before it is stored.
+sed 's|x-team: research|"X Team": research|' "$WORK_DIR/policy.yaml" >"$WORK_DIR/invalid.yaml"
+SANDBOX="bad-$RUN_ID"
+if "${CLI[@]}" sandbox create --name "$SANDBOX" --policy "$WORK_DIR/invalid.yaml" --from "$SANDBOX_IMAGE" \
+  --no-tty --detach -- sleep infinity >"$WORK_DIR/invalid.log" 2>&1; then
+  SANDBOX_CREATED=1
+  fail "a policy with an invalid header name is rejected"
+fi
+cat "$WORK_DIR/invalid.log" >>"$LOG_DIR/checks.log"
+grep -Fq 'must be a lowercase HTTP token' "$WORK_DIR/invalid.log" ||
+  fail "the extension's ValidateConfig rejects the policy: $(cat "$WORK_DIR/invalid.log")"
+pass "a policy with an invalid header name is rejected"

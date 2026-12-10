@@ -4,6 +4,7 @@
 import unittest
 
 import grpc
+from google.protobuf import struct_pb2
 
 import middleware
 import server
@@ -53,17 +54,41 @@ class DescribeTest(unittest.TestCase):
 
 
 class RequestHookTest(unittest.TestCase):
-    def test_preflight_continues_with_header(self):
-        event = pb.HttpRequestHookEvent(preflight=pb.HttpRequestHookPreflight())
+    def evaluate(self, config, sandbox="dev-box"):
+        struct = struct_pb2.Struct()
+        struct.update(config)
+        preflight = pb.HttpRequestHookPreflight(config=struct, context=pb.RequestContext(sandbox=sandbox))
+        event = pb.HttpRequestHookEvent(preflight=preflight)
         results = list(server.Service().EvaluateHttpRequestHook(iter([event]), Context()))
         self.assertEqual(len(results), 1)
-        preflight = results[0].preflight_result
-        self.assertTrue(preflight.HasField("continue_without_body"))
-        self.assertEqual(preflight.header_mutations[0].write.name, middleware.HEADER)
+        result = results[0].preflight_result
+        self.assertTrue(result.HasField("continue_without_body"))
+        return {m.write.name: m.write.value for m in result.header_mutations}
 
-    def test_rejects_configuration(self):
-        self.assertIsNone(middleware.validate_config({}))
-        self.assertIsNotNone(middleware.validate_config({"unexpected": True}))
+    def test_writes_configured_headers(self):
+        self.assertEqual(self.evaluate({"headers": {"x-team": "research"}}), {"x-team": "research"})
+
+    def test_writes_sandbox_name(self):
+        headers = self.evaluate({"sandbox_header": "x-openshell-sandbox"})
+        self.assertEqual(headers, {"x-openshell-sandbox": "dev-box"})
+
+
+class ValidateConfigTest(unittest.TestCase):
+    def test_accepts_headers_and_sandbox_header(self):
+        config = {"headers": {"x-team": "research"}, "sandbox_header": "x-openshell-sandbox"}
+        self.assertIsNone(middleware.validate_config(config))
+
+    def test_rejects_invalid_configuration(self):
+        for config in (
+            {},
+            {"unexpected": True},
+            {"headers": ["x-team"]},
+            {"headers": {"X Team": "research"}},
+            {"headers": {"x-team": 1}},
+            {"sandbox_header": "Not A Header"},
+        ):
+            with self.subTest(config=config):
+                self.assertIsNotNone(middleware.validate_config(config))
 
 
 if __name__ == "__main__":

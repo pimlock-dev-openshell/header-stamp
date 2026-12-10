@@ -3,7 +3,7 @@
 
 # Metadata the shared workflows read. The community index repeats name, kind,
 # and language, and its daily check fails when they disagree.
-name = "extension-template"
+name = "header-stamp"
 kind = "supervisor-middleware"
 language = "python"
 # Port the container serves gRPC on.

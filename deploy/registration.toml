@@ -6,7 +6,7 @@
 # service by this name. The service inspects no bodies, so its payload limit
 # is 0.
 [[openshell.supervisor.middleware]]
-name = "extension-template"
+name = "header-stamp"
 grpc_endpoint = "${ENDPOINT}"
 allow_insecure_transport = true
 max_payload_bytes = 0

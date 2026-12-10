@@ -32,4 +32,4 @@ make check
 ../workflows/actions/compat/compat.sh   # needs Docker and a clone of the workflows repository
 ```
 
-`middleware.py` holds the logic. `server.py` comes unchanged from [extension-template](https://github.com/pimlock-dev-openshell/extension-template).
+`middleware.py` holds the logic. `server.py` comes unchanged from [repo-template](https://github.com/pimlock-dev-openshell/repo-template).

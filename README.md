@@ -1,46 +1,35 @@
-# Extension template
+# Header stamp
 
-Template for a new OpenShell extension repository. It holds a working Python supervisor middleware that adds the header `x-extension-template: hello` to every request its policy covers, so a repository created from it passes CI from its first commit.
+Example supervisor middleware that adds configured headers, and optionally the sandbox name, to every HTTP request its policy covers. It runs before OpenShell adds credentials and never sees request bodies.
 
-## Starting a new extension
+This is an **Example** extension in the [community index](https://github.com/pimlock-dev-openshell/community#extensions). It shows how to write a small middleware in Python. Base your own extension on it, but don't run it as is: it gets no support and no security fixes.
 
-1. Create the repository from this template in the organization. Use the extension's name as the repository name.
-2. Replace `extension-template` with the extension's name in `extension.toml`, `pyproject.toml`, `middleware.py`, `deploy/`, and `test/`.
-3. Set `.github/CODEOWNERS` to the extension's maintainers team, such as `* @pimlock-dev-openshell/<name>-maintainers`.
-4. Change `middleware.py`, its tests, and `test/compat.sh`.
-5. Ask the sponsor to add the extension to the [community index](https://github.com/pimlock-dev-openshell/community).
+## Configuration
 
-The template is Python. A Rust extension follows the same [repository contract](https://github.com/pimlock-dev-openshell/workflows#extension-repository-contract); [content-guard](https://github.com/pimlock-dev-openshell/content-guard) is one.
+Attach it in a policy as [deploy/policy.yaml](deploy/policy.yaml) shows. Its `config` block takes:
 
-## Layout
-
-| Path | Purpose |
+| Field | Meaning |
 | --- | --- |
-| `middleware.py` | What the extension does to each request. Change this file. |
-| `server.py` | The gRPC service, the `Describe` handshake, and the HTTP hook stream. |
-| `protos.py` | Loads the stubs that `make protos` generates from `proto/` into `gen/`. |
-| `extension.toml` | Metadata the shared workflows read. |
-| `.openshell-version` | The OpenShell release the extension builds and tests against. |
-| `proto/` | Protos copied from that release. Don't edit them. |
-| `deploy/` | The gateway registration and a sample policy. |
-| `test/compat.sh` | Checks that run against a released gateway in CI. |
+| `headers` | Header names and values to write. Each replaces any values the request already has. |
+| `sandbox_header` | Header that carries the name of the sandbox that sent the request. |
+
+Header names must be lowercase HTTP tokens. Set `headers`, `sandbox_header`, or both. OpenShell rejects a policy whose configuration fails these rules.
+
+## Running it
+
+For OpenShell 0.1.x:
+
+```shell
+docker run -d -p 50051:50051 ghcr.io/pimlock-dev-openshell/header-stamp:0.1
+```
+
+Add [deploy/registration.toml](deploy/registration.toml) to the gateway configuration with `grpc_endpoint` set to the service address, and restart the gateway.
 
 ## Development
 
 ```shell
-make check    # lint and unit tests
+make check
+../workflows/actions/compat/compat.sh   # needs Docker and a clone of the workflows repository
 ```
 
-Clone [workflows](https://github.com/pimlock-dev-openshell/workflows) next to this repository to run the compatibility check, which needs Docker:
-
-```shell
-../workflows/actions/compat/compat.sh
-```
-
-## Releasing
-
-Run the **Release** workflow from the Actions tab. It releases `vX.Y.N`, where `X.Y` is the minor line of `.openshell-version`, and pushes the image to `ghcr.io/pimlock-dev-openshell/<name>:X.Y.N` and `:X.Y`.
-
-## Running it
-
-Run the image, add `deploy/registration.toml` to the gateway configuration with `grpc_endpoint` set to the service address, restart the gateway, and attach the service in a sandbox policy as `deploy/policy.yaml` shows.
+`middleware.py` holds the logic. `server.py` comes unchanged from [extension-template](https://github.com/pimlock-dev-openshell/extension-template).

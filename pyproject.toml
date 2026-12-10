@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 
 [project]
-name = "extension-template"
+name = "header-stamp"
 version = "0.0.0"
-description = "OpenShell supervisor middleware template"
+description = "OpenShell supervisor middleware that adds configured headers"
 requires-python = ">=3.13"
 dependencies = ["grpcio>=1.70", "protobuf>=5.29"]
 

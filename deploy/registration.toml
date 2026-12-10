@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Gateway registration. Add it to the gateway configuration with grpc_endpoint
+# set to the service address, then restart the gateway. Policies attach the
+# service by this name. The service inspects no bodies, so its payload limit
+# is 0.
+[[openshell.supervisor.middleware]]
+name = "extension-template"
+grpc_endpoint = "${ENDPOINT}"
+allow_insecure_transport = true
+max_payload_bytes = 0
+timeout = "500ms"

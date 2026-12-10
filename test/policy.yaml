@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Compatibility test policy: the extension covers the test upstream on the
+# host. test/compat.sh fills in ${UPSTREAM_PORT}.
+version: 1
+
+network_middlewares:
+  extension-template:
+    name: Extension template
+    middleware: extension-template
+    order: 10
+    on_error: fail_closed
+    endpoints:
+      include:
+        - host.openshell.internal
+
+network_policies:
+  upstream:
+    name: Test upstream
+    endpoints:
+      - host: host.openshell.internal
+        port: ${UPSTREAM_PORT}
+        protocol: rest
+        rules:
+          - allow:
+              method: GET
+              path: /headers
+    binaries:
+      - path: /usr/bin/curl

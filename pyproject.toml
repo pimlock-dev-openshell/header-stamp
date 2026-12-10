@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+[project]
+name = "extension-template"
+version = "0.0.0"
+description = "OpenShell supervisor middleware template"
+requires-python = ">=3.13"
+dependencies = ["grpcio>=1.70", "protobuf>=5.29"]
+
+[dependency-groups]
+dev = ["grpcio-tools>=1.70", "ruff>=0.8"]
+
+[tool.uv]
+package = false
+# Resolve only releases at least two weeks old when locking.
+exclude-newer = "2026-11-25T00:00:00Z"
+
+[tool.ruff]
+line-length = 110
+extend-exclude = ["gen"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

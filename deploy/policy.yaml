@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Sample policy that runs the extension on requests to api.example.com.
+version: 1
+
+network_middlewares:
+  extension-template:
+    name: Extension template
+    middleware: extension-template
+    order: 10
+    on_error: fail_closed
+    endpoints:
+      include:
+        - api.example.com
+
+network_policies:
+  example:
+    name: Example API
+    endpoints:
+      - host: api.example.com
+        port: 443
+        protocol: rest
+        rules:
+          - allow:
+              method: GET
+              path: /**
+    binaries:
+      - path: /usr/bin/curl

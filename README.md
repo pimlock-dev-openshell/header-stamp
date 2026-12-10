@@ -2,7 +2,7 @@
 
 Example supervisor middleware that adds configured headers, and optionally the sandbox name, to every HTTP request its policy covers. It runs before OpenShell adds credentials and never sees request bodies.
 
-This is an **Example** extension in the [community index](https://github.com/pimlock-dev-openshell/community#extensions). It shows how to write a small middleware in Python. Base your own extension on it, but don't run it as is: it gets no support and no security fixes.
+This is an **Example** project in the [community index](https://github.com/pimlock-dev-openshell/community#projects). It shows how to write a small middleware in Python. Base your own project on it, but don't run it as is: it gets no support and no security fixes.
 
 ## Configuration
 
